@@ -1,4 +1,4 @@
-package org.example;
+package dev.lordvi;
 
 import com.formdev.flatlaf.intellijthemes.materialthemeuilite.FlatArcDarkIJTheme;
 
