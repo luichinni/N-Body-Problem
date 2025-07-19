@@ -1,32 +1,17 @@
-package dev.lordvi;
+package dev.lordvi.estrategias;
+
+import dev.lordvi.entidades.Cuerpo;
+import dev.lordvi.simulador.IEstrategiaSimulador;
 
 import java.util.ArrayList;
-import java.util.Dictionary;
 import java.util.List;
 
-public class MetodoDirecto {
-    private int duracion;
-    private int tamPaso;
-    private int minP;
-    private int maxP;
-
-    public MetodoDirecto(int duracion, int tamPaso, int minP, int maxP) {
-        this.duracion = duracion;
-        this.tamPaso = tamPaso;
-        this.minP = minP;
-        this.maxP = maxP;
-    }
-
-    public void setDuracion(int duracion) { this.duracion = duracion; }
-    public void setTamPaso(int tamPaso) { this.tamPaso = tamPaso; }
-    public void setMinP(int minP) { this.minP = minP; }
-    public void setMaxP(int maxP) { this.maxP = maxP; }
-
-    public List<double[]> Ejecutar(Cuerpo[] cuerpos) {
+public class MetodoDirecto implements IEstrategiaSimulador {
+    public List<double[]> Ejecutar(Cuerpo[] cuerpos, int minProcesos, int maxProcesos, int duracion, int tamPasos) throws Exception {
         // creo maxP espacios pero los minP-1 espacios no se utilizan
         List<double[]> resultados = new ArrayList<>();
 
-        for (int P = this.minP; P <= this.maxP; P *= 2) {
+        for (int P = minProcesos; P <= maxProcesos; P *= 2) { // en potencias de dos se procesa menos. ToDo: revisar
 
             MetodoDirectoWorker.setup(P, cuerpos);
 
@@ -46,7 +31,7 @@ public class MetodoDirecto {
                     if (idxFin >= cuerpos.length || nP == P-1 ) idxFin = cuerpos.length - 1;
 
                     MetodoDirectoWorker mdw;
-                    mdw = new MetodoDirectoWorker(idxIni, idxFin, this.duracion, this.tamPaso);
+                    mdw = new MetodoDirectoWorker(idxIni, idxFin, duracion, tamPasos);
                     mdw.start(); // start crea un nuevo thread independiente
 
                     workers.add(mdw);

@@ -1,6 +1,7 @@
-package dev.lordvi;
+package dev.lordvi.estrategias;
 
-import java.util.List;
+import dev.lordvi.entidades.Cuerpo;
+
 import java.util.concurrent.BrokenBarrierException;
 import java.util.concurrent.CyclicBarrier;
 import java.util.concurrent.Semaphore;
@@ -11,18 +12,18 @@ public class MetodoDirectoWorker extends Thread{
     private static Cuerpo[] actual;
     private static Cuerpo[] siguiente;
     private static int esperando = 0;
-    private static String[] tiempos;
 
-    public static void setup(int P, Cuerpo[] cuerpos) {
+    public static void setup(int P, Cuerpo[] cuerpos) throws Exception {
         barrera = new CyclicBarrier(P);
         actual = cuerpos;
         siguiente = new Cuerpo[cuerpos.length];
+        if (actual.length == 0) throw new Exception("No se puede simular sin cuerpos para calcular");
     }
 
     private int duracion, paso, idxIni, idxFin;
 
     public MetodoDirectoWorker(int idxIni, int idxFin, int duracion, int paso) throws Exception {
-        if (actual == null) throw new Exception("No se puede simular sin cuerpos que calcular");
+        if (actual == null) throw new Exception("No se puede simular sin cuerpos para calcular");
         this.idxIni = idxIni;
         this.idxFin = idxFin;
         this.duracion = duracion;
@@ -31,7 +32,6 @@ public class MetodoDirectoWorker extends Thread{
 
     @Override
     public void run() {
-        long start = System.nanoTime();
         for (int tiempo = 0; tiempo <= this.duracion; tiempo += this.paso) {
             for (int idxAct = idxIni; idxAct <= idxFin; idxAct++) {
                 siguiente[idxAct] = actual[idxAct].clonar();

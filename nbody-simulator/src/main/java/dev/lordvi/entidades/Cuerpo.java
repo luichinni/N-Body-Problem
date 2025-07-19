@@ -1,4 +1,4 @@
-package dev.lordvi;
+package dev.lordvi.entidades;
 
 public class Cuerpo {
     private static double G = 6.67430e-11;
@@ -24,6 +24,16 @@ public class Cuerpo {
         Cuerpo nC = new Cuerpo(this.posicion.x, this.posicion.y, this.masa, this.velocidad, this.aceleracion);
         nC.fuerza = this.fuerza;
         return nC;
+    }
+
+    public boolean mismaPosicion(Cuerpo otro) {
+        final double EPSILON = 1e-9;
+        return Math.abs(this.getPosicion().x - otro.getPosicion().x) < EPSILON &&
+                Math.abs(this.getPosicion().y - otro.getPosicion().y) < EPSILON;
+    }
+
+    public double getDistancia(Cuerpo otro){
+        return this.getPosicion().distancia(otro.getPosicion());
     }
 
     // Operaciones necesarias

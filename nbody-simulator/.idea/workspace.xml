@@ -1,0 +1,94 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project version="4">
+  <component name="AutoImportSettings">
+    <option name="autoReloadType" value="SELECTIVE" />
+  </component>
+  <component name="ChangeListManager">
+    <list default="true" id="cef6d17a-5c29-4a3f-bd4f-bf9e4db8c26c" name="Changes" comment="">
+      <change afterPath="$PROJECT_DIR$/src/main/java/dev/lordvi/estrategias/MetodoBarnesHut.java" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/src/main/java/dev/lordvi/estrategias/MetodoBarnesHutWorker.java" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/src/main/java/dev/lordvi/estructuras/QuadTree.java" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/src/main/java/dev/lordvi/estructuras/SpaceQuadTree.java" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/src/main/java/dev/lordvi/simulador/IEstrategiaSimulador.java" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/src/main/java/dev/lordvi/simulador/Simulador.java" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/src/main/java/dev/lordvi/ventanas/VentanaPrincipal.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/dev/lordvi/Cuerpo.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/dev/lordvi/entidades/Cuerpo.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/dev/lordvi/Main.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/dev/lordvi/Main.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/dev/lordvi/MetodoDirecto.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/dev/lordvi/estrategias/MetodoDirecto.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/dev/lordvi/MetodoDirectoWorker.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/dev/lordvi/estrategias/MetodoDirectoWorker.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/dev/lordvi/Vector2.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/dev/lordvi/entidades/Vector2.java" afterDir="false" />
+    </list>
+    <option name="SHOW_DIALOG" value="false" />
+    <option name="HIGHLIGHT_CONFLICTS" value="true" />
+    <option name="HIGHLIGHT_NON_ACTIVE_CHANGELIST" value="false" />
+    <option name="LAST_RESOLUTION" value="IGNORE" />
+  </component>
+  <component name="FileTemplateManagerImpl">
+    <option name="RECENT_TEMPLATES">
+      <list>
+        <option value="Interface" />
+        <option value="Class" />
+      </list>
+    </option>
+  </component>
+  <component name="Git.Settings">
+    <option name="RECENT_GIT_ROOT_PATH" value="$PROJECT_DIR$/.." />
+  </component>
+  <component name="ProjectColorInfo">{
+  &quot;associatedIndex&quot;: 5
+}</component>
+  <component name="ProjectId" id="2vQM6z0NmTVyj69UO3Rxdy4tuYe" />
+  <component name="ProjectLevelVcsManager">
+    <ConfirmationsSetting value="2" id="Add" />
+  </component>
+  <component name="ProjectViewState">
+    <option name="hideEmptyMiddlePackages" value="true" />
+    <option name="showLibraryContents" value="true" />
+  </component>
+  <component name="PropertiesComponent"><![CDATA[{
+  "keyToString": {
+    "Application.Main.executor": "Debug",
+    "Application.MainPanel.executor": "Run",
+    "Application.PantallaPrincipal.executor": "Run",
+    "Maven.nbody-simulator.executor": "Run",
+    "RunOnceActivity.ShowReadmeOnStart": "true",
+    "RunOnceActivity.git.unshallow": "true",
+    "git-widget-placeholder": "main",
+    "kotlin-language-version-configured": "true",
+    "last_opened_file_path": "/media/lordvi/WEWEWE/Users/Lu/Documentos/Facultad/3er año/Concurrente/n-body-problem/N-Body-Problem/nbody-simulator",
+    "onboarding.tips.debug.path": "/media/lordvi/WEWEWE/Users/Lu/Documentos/Facultad/3er año/Concurrente/n-body-problem/N-Body-Problem/nbody-simulator/src/main/java/org/example/Main.java",
+    "settings.editor.selected.configurable": "preferences.pluginManager"
+  }
+}]]></component>
+  <component name="SpellCheckerSettings" RuntimeDictionaries="0" Folders="0" CustomDictionaries="0" DefaultDictionary="application-level" UseSingleDictionary="true" transferred="true" />
+  <component name="TaskManager">
+    <task active="true" id="Default" summary="Default task">
+      <changelist id="cef6d17a-5c29-4a3f-bd4f-bf9e4db8c26c" name="Changes" comment="" />
+      <created>1744072674156</created>
+      <option name="number" value="Default" />
+      <option name="presentableId" value="Default" />
+      <updated>1744072674156</updated>
+    </task>
+    <servers />
+  </component>
+  <component name="XDebuggerManager">
+    <breakpoint-manager>
+      <breakpoints>
+        <line-breakpoint enabled="true" type="java-line">
+          <url>file://$PROJECT_DIR$/src/main/java/dev/lordvi/estrategias/MetodoBarnesHutWorker.java</url>
+          <line>43</line>
+          <option name="timeStamp" value="8" />
+        </line-breakpoint>
+        <line-breakpoint enabled="true" type="java-line">
+          <url>file://$PROJECT_DIR$/src/main/java/dev/lordvi/estructuras/QuadTree.java</url>
+          <line>57</line>
+          <option name="timeStamp" value="10" />
+        </line-breakpoint>
+        <breakpoint enabled="true" type="java-exception">
+          <properties class="java.lang.StackOverflowError" package="java.lang" />
+          <option name="timeStamp" value="9" />
+        </breakpoint>
+      </breakpoints>
+    </breakpoint-manager>
+  </component>
+</project>

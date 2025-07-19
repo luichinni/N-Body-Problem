@@ -1,4 +1,4 @@
-package dev.lordvi;
+package dev.lordvi.entidades;
 
 public class Vector2 {
     public double x;
@@ -20,4 +20,5 @@ public class Vector2 {
     public double longitud() {
         return Math.sqrt(Math.pow(this.x, 2) + Math.pow(this.y, 2));
     }
+    public double distancia(Vector2 otro) { return Math.sqrt(Math.pow(x-otro.x,2)+Math.pow(y-otro.y,2)); }
 }

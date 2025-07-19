@@ -1,30 +1,74 @@
 package dev.lordvi;
 
-import java.text.ParseException;
-import java.util.ArrayList;
-import java.util.LinkedList;
+import dev.lordvi.entidades.Cuerpo;
+import dev.lordvi.estrategias.MetodoBarnesHut;
+import dev.lordvi.estrategias.MetodoDirecto;
+import dev.lordvi.simulador.Simulador;
+import dev.lordvi.ventanas.VentanaPrincipal;
+
 import java.util.List;
-import java.util.concurrent.Semaphore;
 
 public class Main {
-    public static void main(String[] args) {
+    public static void main(String[] args){
+        int cantCuerpos = 16;
+
+        Simulador s = Simulador.getInstance();
+        //s.generateRandomBodies(cantCuerpos);
+        s.setBodies(new Cuerpo[]{
+                new Cuerpo(0,0,1),
+                new Cuerpo(0,10,1),
+                new Cuerpo(100000000,0,1),
+                new Cuerpo(100000000,10,1),
+                new Cuerpo(2813471,10,1),
+                new Cuerpo(546903,10,1),
+                new Cuerpo(2389042,10,1),
+                new Cuerpo(9205342,10,1),
+                new Cuerpo(12400,10,1),
+                new Cuerpo(100235235,10,1),
+                new Cuerpo(234235,10,1),
+                new Cuerpo(34253235,10,1),
+        });
+        s.setCantMaxProcesos(4);
+
+        s.setStrategy(new MetodoDirecto());
+        List<double[]> rtaDirecto = s.Ejecutar();
+
+        System.out.println("===== Metodo Directo =====");
+        System.out.println("P\t|\tTiempo (ms)");
+        for (double[] res : rtaDirecto) {
+            System.out.println((int)res[0] + "\t|\t" + res[1]);
+        }
+
+        s.setStrategy(new MetodoBarnesHut());
+        List<double[]> rtaBH = s.Ejecutar();
+
+        System.out.println("===== Metodo Barnes-Hut =====");
+        System.out.println("P\t|\tTiempo (ms)");
+        for (double[] res : rtaBH) {
+            System.out.println((int)res[0] + "\t|\t" + res[1]);
+        }
+
+        new VentanaPrincipal();
+    }
+
+    /*
+    public static void asd(String[] args) {
         // Cantidad de pasos = duracion / tamPasos
         int duracion = 100; // En segundos
         int tamPaso = 10; // En segundos
         int minP = 1;
         int maxP = 5000;
-
         // sistema solar
         Cuerpo[] cuerpos = {
                 new Cuerpo(0, 0, 1.989e30, new Vector2(1, 1), new Vector2(1, 1)),
-                new Cuerpo(57.909e6 * 10e3 /*metros*/, 0, 3.302e23, new Vector2(1, 1), new Vector2(1, 1)),
-                new Cuerpo(108.208e6 * 10e3 /*metros*/, 0, 4.8690e24, new Vector2(1, 1), new Vector2(1, 1)),
-                new Cuerpo(149.597e6 * 10e3 /*metros*/, 0, 5.9742e24, new Vector2(1, 1), new Vector2(1, 1)),
-                new Cuerpo(227.936e6 * 10e3 /*metros*/, 0, 6.4191e23, new Vector2(1, 1), new Vector2(1, 1)),
-                new Cuerpo(778.412e6 * 10e3 /*metros*/, 0, 1.8987e27, new Vector2(1, 1), new Vector2(1, 1)),
-                new Cuerpo(1.426e9 * 10e3 /*metros*/, 0, 5.6851e26, new Vector2(1, 1), new Vector2(1, 1)),
-                new Cuerpo(2.870e9 * 10e3 /*metros*/, 0, 8.6849e25, new Vector2(1, 1), new Vector2(1, 1)),
-                new Cuerpo(4.498e9 * 10e3 /*metros*/, 0, 1.0244e26, new Vector2(1, 1), new Vector2(1, 1)),
+                new Cuerpo(57.909e6 * 10e3 *//*metros*//*, 0, 3.302e23, new Vector2(1, 1), new Vector2(1, 1)),
+                new Cuerpo(108.208e6 * 10e3 *//*metros*//*, 0, 4.8690e24, new Vector2(1, 1), new Vector2(1, 1)),
+                new Cuerpo(149.597e6 * 10e3 *//*metros*//*, 0, 5.9742e24, new Vector2(1, 1), new Vector2(1, 1)),
+                new Cuerpo(227.936e6 * 10e3 *//*metros*//*, 0, 6.4191e23, new Vector2(1, 1), new Vector2(1, 1)),
+                new Cuerpo(778.412e6 * 10e3 *//*metros*//*, 0, 1.8987e27, new Vector2(1, 1), new Vector2(1, 1)),
+                new Cuerpo(1.426e9 * 10e3 *//*metros*//*, 0, 5.6851e26, new Vector2(1, 1), new Vector2(1, 1)),
+                new Cuerpo(2.870e9 * 10e3 *//*metros*//*, 0, 8.6849e25, new Vector2(1, 1), new Vector2(1, 1)),
+                new Cuerpo(4.498e9 * 10e3 *//*metros*//*, 0, 1.0244e26, new Vector2(1, 1), new Vector2(1, 1)),
         };
         ArrayList<Cuerpo> cuerps = new ArrayList<>();
         for (int i = 0; i < 5000; i++) {
@@ -33,10 +77,15 @@ public class Main {
         cuerpos = cuerps.toArray(new Cuerpo[cuerps.size()]);
 
         MetodoDirecto md = new MetodoDirecto(duracion, tamPaso, minP, maxP);
-        List<double[]> rta = md.Ejecutar(cuerpos);
-        System.out.println("P\t|\tTiempo (ms)");
-        for (double[] res : rta) {
-            System.out.println((int)res[0] + "\t|\t" + res[1]);
+        List<double[]> rta = null;
+        try {
+            rta = md.Ejecutar(cuerpos);
+            System.out.println("P\t|\tTiempo (ms)");
+            for (double[] res : rta) {
+                System.out.println((int)res[0] + "\t|\t" + res[1]);
+            }
+        } catch (Exception e) {
+            throw new RuntimeException(e);
         }
-    }
+    }*/
 }
