@@ -1,17 +1,22 @@
 package dev.lordvi.estrategias;
 
+import dev.lordvi.entidades.Cronometro;
 import dev.lordvi.entidades.Cuerpo;
-import dev.lordvi.simulador.IEstrategiaSimulador;
+import dev.lordvi.simulador.IAlgoritmoSimulador;
 
 import java.util.ArrayList;
 import java.util.List;
 
-public class MetodoDirecto implements IEstrategiaSimulador {
-    public List<double[]> Ejecutar(Cuerpo[] cuerpos, int minProcesos, int maxProcesos, int duracion, int tamPasos) throws Exception {
-        // creo maxP espacios pero los minP-1 espacios no se utilizan
-        List<double[]> resultados = new ArrayList<>();
+public class MetodoDirecto implements IAlgoritmoSimulador {
+    @Override
+    public List<Cronometro> Ejecutar(Cuerpo[] cuerpos, int maxProcesos, int duracion, int tamPasos) throws Exception {
+        if (maxProcesos < cuerpos.length)
+            throw new Exception("No puede haber menos cuerpos que procesos");
 
-        for (int P = minProcesos; P <= maxProcesos; P *= 2) { // en potencias de dos se procesa menos. ToDo: revisar
+        // creo maxP espacios pero los minP-1 espacios no se utilizan
+        List<Cronometro> resultados = new ArrayList<>();
+
+        for (int P = 1; P <= maxProcesos; P *= 2) { // en potencias de dos se procesa menos. ToDo: revisar
 
             MetodoDirectoWorker.setup(P, cuerpos);
 
@@ -51,9 +56,19 @@ public class MetodoDirecto implements IEstrategiaSimulador {
 
             // Fin de medicion
             long end = System.nanoTime();
-            resultados.add(new double[]{ P, (end-start)*1e-6}); // guardo en ms
+            resultados.add(new Cronometro(P, (long) ((end-start)*1e-6))); // guardo en ms
         }
 
         return resultados;
+    }
+
+    @Override
+    public Cuerpo[] getSnapshot() {
+        return MetodoDirectoWorker.getSnapshot();
+    }
+
+    @Override
+    public String toString() {
+        return "Método Directo";
     }
 }

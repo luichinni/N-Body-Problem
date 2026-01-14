@@ -7,6 +7,7 @@ public class Cuerpo {
     private Vector2 aceleracion;
     private Vector2 fuerza;
     private Vector2 posicion;
+    private int id = -1;
 
     public Cuerpo(double x, double y, double masa, Vector2 velocidad, Vector2 aceleracion) {
         this.posicion = new Vector2(x, y);
@@ -45,12 +46,12 @@ public class Cuerpo {
 
     public void addFuerza(Vector2 newFuerza) {
         // F-> = f1-> + f2-> + ...
-        this.fuerza.add(newFuerza);
+        this.fuerza = this.fuerza.add(newFuerza);
     }
 
     public void calcularAceleracion() {
         // a-> = F-> * m
-        this.aceleracion = this.fuerza.mul(this.masa);
+        this.aceleracion = this.fuerza.div(this.masa);
     }
 
     public void calcularVelocidad(double delta) {
@@ -64,6 +65,14 @@ public class Cuerpo {
     }
 
     // Getters y Setters por las dudas
+    public void setId(int id) {
+        this.id = id;
+    }
+
+    public int getId() {
+        return id;
+    }
+
     public void setVelocidad(Vector2 velocidad) {
         this.velocidad = velocidad;
     }

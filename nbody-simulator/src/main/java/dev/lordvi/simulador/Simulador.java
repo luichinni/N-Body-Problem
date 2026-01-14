@@ -4,13 +4,13 @@ import dev.lordvi.entidades.Cuerpo;
 import dev.lordvi.entidades.Vector2;
 
 import java.util.ArrayList;
-import java.util.List;
 
 public class Simulador {
     private static Simulador s_simInstance = null;
 
     private Simulador() {
         // hago singleton para ahorrarme el pasamano de instancias
+        _cuerpos = new ArrayList<>();
     }
 
     public static Simulador getInstance(){
@@ -20,17 +20,16 @@ public class Simulador {
         return s_simInstance;
     }
 
-    private Cuerpo[] _cuerpos;
-    private IEstrategiaSimulador _estrategia;
-    private int _minProcesos=1, _maxProcesos=10;
+    private ArrayList<Cuerpo> _cuerpos;
+    private IAlgoritmoSimulador _estrategia;
+    private int _maxProcesos=10;
     // Cantidad de pasos = duracion / tamPasos
     private int _tamPasos=10, _duracion=100; // en segundos ambas
 
-    public List<double[]> Ejecutar(){
+    public void Ejecutar(){
         try {
-            return _estrategia.Ejecutar(
-                    _cuerpos,
-                    _minProcesos,
+            _estrategia.Ejecutar(
+                    _cuerpos.toArray(new Cuerpo[_cuerpos.size()]),
                     _maxProcesos,
                     _duracion,
                     _tamPasos
@@ -43,26 +42,30 @@ public class Simulador {
     public Cuerpo[] generateRandomBodies(int N){
         ArrayList<Cuerpo> randBodies = new ArrayList<>();
         for (int i = 0; i < N; i++) {
-            randBodies.add(
-                    new Cuerpo(
-                            Math.random()*10e6,
-                            Math.random()*10e6,
-                            Math.random()*10e10,
-                            new Vector2(
-                                    Math.random()*10e2,
-                                    Math.random()*10e2
-                            ),
-                            new Vector2(
-                                    Math.random()*10e2,
-                                    Math.random()*10e2
-                            )
-                    )
+            Cuerpo nBody = new Cuerpo(
+                                Math.random()*10e6,
+                                Math.random()*10e6,
+                                Math.random()*10e10,
+                                new Vector2(
+                                        Math.random()*10e2,
+                                        Math.random()*10e2
+                                ),
+                                new Vector2(
+                                        Math.random()*10e2,
+                                        Math.random()*10e2
+                                )
             );
+            nBody.setId(i);
+            randBodies.add(nBody);
         }
 
-        setBodies(randBodies.toArray(new Cuerpo[randBodies.size()]));
+        //setBodies(randBodies);
 
-        return _cuerpos;
+        return randBodies.toArray(new Cuerpo[randBodies.size()]);
+    }
+
+    public int getCantCuerpos(){
+        return _cuerpos.size();
     }
 
     public void setDuracion(int duracion){
@@ -73,19 +76,26 @@ public class Simulador {
         _tamPasos = tamPasos;
     }
 
-    public void setCantMinProcesos(int minP){
-        _minProcesos = minP;
-    }
-
     public void setCantMaxProcesos(int maxP){
         _maxProcesos = maxP;
     }
 
-    public void setBodies(Cuerpo[] cuerpos){
+    public void addBody(Cuerpo c) {
+        c.setId(_cuerpos.size());
+        _cuerpos.add(c);
+        System.out.println(_cuerpos.size());
+    }
+
+    public void removeBody(int id) {
+        _cuerpos.removeIf(c -> c.getId() == id);
+        System.out.println(_cuerpos.size());
+    }
+
+    public void setBodies(ArrayList<Cuerpo> cuerpos){
         _cuerpos = cuerpos;
     }
 
-    public void setStrategy(IEstrategiaSimulador estrategia){
+    public void setAlgoritmo(IAlgoritmoSimulador estrategia){
         _estrategia = estrategia;
     }
 }

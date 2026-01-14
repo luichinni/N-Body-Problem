@@ -5,18 +5,13 @@
   </component>
   <component name="ChangeListManager">
     <list default="true" id="cef6d17a-5c29-4a3f-bd4f-bf9e4db8c26c" name="Changes" comment="">
-      <change afterPath="$PROJECT_DIR$/src/main/java/dev/lordvi/estrategias/MetodoBarnesHut.java" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/src/main/java/dev/lordvi/estrategias/MetodoBarnesHutWorker.java" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/src/main/java/dev/lordvi/estructuras/QuadTree.java" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/src/main/java/dev/lordvi/estructuras/SpaceQuadTree.java" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/src/main/java/dev/lordvi/simulador/IEstrategiaSimulador.java" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/src/main/java/dev/lordvi/simulador/Simulador.java" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/src/main/java/dev/lordvi/ventanas/VentanaPrincipal.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/dev/lordvi/Cuerpo.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/dev/lordvi/entidades/Cuerpo.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/src/main/java/dev/lordvi/Main.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/dev/lordvi/Main.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/dev/lordvi/MetodoDirecto.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/dev/lordvi/estrategias/MetodoDirecto.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/dev/lordvi/MetodoDirectoWorker.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/dev/lordvi/estrategias/MetodoDirectoWorker.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/dev/lordvi/Vector2.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/dev/lordvi/entidades/Vector2.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/dev/lordvi/estrategias/MetodoBarnesHut.java" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/dev/lordvi/estrategias/MetodoBarnesHutWorker.java" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/dev/lordvi/estructuras/QuadTree.java" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/dev/lordvi/estructuras/SpaceQuadTree.java" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/dev/lordvi/simulador/IEstrategiaSimulador.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/dev/lordvi/simulador/IEstrategiaSimulador.java" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -55,11 +50,24 @@
     "RunOnceActivity.git.unshallow": "true",
     "git-widget-placeholder": "main",
     "kotlin-language-version-configured": "true",
-    "last_opened_file_path": "/media/lordvi/WEWEWE/Users/Lu/Documentos/Facultad/3er año/Concurrente/n-body-problem/N-Body-Problem/nbody-simulator",
+    "last_opened_file_path": "/home/lordvi/Documentos/Facultad/3er año/Concurrente/n-body-problem/N-Body-Problem",
     "onboarding.tips.debug.path": "/media/lordvi/WEWEWE/Users/Lu/Documentos/Facultad/3er año/Concurrente/n-body-problem/N-Body-Problem/nbody-simulator/src/main/java/org/example/Main.java",
     "settings.editor.selected.configurable": "preferences.pluginManager"
   }
 }]]></component>
+  <component name="RunManager">
+    <configuration default="true" type="JetRunConfigurationType">
+      <module name="nbody-simulator" />
+      <method v="2">
+        <option name="Make" enabled="true" />
+      </method>
+    </configuration>
+    <configuration default="true" type="KotlinStandaloneScriptRunConfigurationType">
+      <module name="nbody-simulator" />
+      <option name="filePath" />
+      <method v="2" />
+    </configuration>
+  </component>
   <component name="SpellCheckerSettings" RuntimeDictionaries="0" Folders="0" CustomDictionaries="0" DefaultDictionary="application-level" UseSingleDictionary="true" transferred="true" />
   <component name="TaskManager">
     <task active="true" id="Default" summary="Default task">

@@ -1,54 +1,57 @@
 package dev.lordvi;
 
-import dev.lordvi.entidades.Cuerpo;
-import dev.lordvi.estrategias.MetodoBarnesHut;
+import com.formdev.flatlaf.intellijthemes.FlatDraculaIJTheme;
 import dev.lordvi.estrategias.MetodoDirecto;
 import dev.lordvi.simulador.Simulador;
-import dev.lordvi.ventanas.VentanaPrincipal;
-
-import java.util.List;
+import dev.lordvi.ventanas.VistaPrincipal;
+import org.knowm.xchart.QuickChart;
+import org.knowm.xchart.XYChart;
 
 public class Main {
     public static void main(String[] args){
+        FlatDraculaIJTheme.setup(); // para el estilo
+
         int cantCuerpos = 16;
 
         Simulador s = Simulador.getInstance();
         //s.generateRandomBodies(cantCuerpos);
-        s.setBodies(new Cuerpo[]{
-                new Cuerpo(0,0,1),
-                new Cuerpo(0,10,1),
-                new Cuerpo(100000000,0,1),
-                new Cuerpo(100000000,10,1),
-                new Cuerpo(2813471,10,1),
-                new Cuerpo(546903,10,1),
-                new Cuerpo(2389042,10,1),
-                new Cuerpo(9205342,10,1),
-                new Cuerpo(12400,10,1),
-                new Cuerpo(100235235,10,1),
-                new Cuerpo(234235,10,1),
-                new Cuerpo(34253235,10,1),
-        });
+//        s.setBodies(new Cuerpo[]{
+//                new Cuerpo(0,0,1),
+//                new Cuerpo(0,10,1),
+//                new Cuerpo(100000000,0,1),
+//                new Cuerpo(100000000,10,1),
+//                new Cuerpo(2813471,10,1),
+//                new Cuerpo(546903,10,1),
+//                new Cuerpo(2389042,10,1),
+//                new Cuerpo(9205342,10,1),
+//                new Cuerpo(12400,10,1),
+//                new Cuerpo(100235235,10,1),
+//                new Cuerpo(234235,10,1),
+//                new Cuerpo(34253235,10,1),
+//        });
         s.setCantMaxProcesos(4);
 
-        s.setStrategy(new MetodoDirecto());
-        List<double[]> rtaDirecto = s.Ejecutar();
+        s.setAlgoritmo(new MetodoDirecto());
 
-        System.out.println("===== Metodo Directo =====");
-        System.out.println("P\t|\tTiempo (ms)");
-        for (double[] res : rtaDirecto) {
-            System.out.println((int)res[0] + "\t|\t" + res[1]);
-        }
+        double[] xData = new double[]{1.0, 2.0, 4.0, 8, 16};
+        double[] yData = new double[]{350, 200, 195, 190, 188};
 
-        s.setStrategy(new MetodoBarnesHut());
-        List<double[]> rtaBH = s.Ejecutar();
+// Create Chart
+        XYChart chart = QuickChart.getChart("Sample Chart", "X", "Y", "y(x)", xData, yData);
 
-        System.out.println("===== Metodo Barnes-Hut =====");
-        System.out.println("P\t|\tTiempo (ms)");
-        for (double[] res : rtaBH) {
-            System.out.println((int)res[0] + "\t|\t" + res[1]);
-        }
+// Show it
+        //new SwingWrapper<>(chart).displayChart();
 
-        new VentanaPrincipal();
+// Save it
+//        try {
+//            BitmapEncoder.saveBitmap(chart, "./Sample_Chart", BitmapEncoder.BitmapFormat.PNG);
+//        } catch (IOException e) {
+//            throw new RuntimeException(e);
+//        }
+
+        VistaPrincipal vp = new VistaPrincipal(s);
+        //vp.setVisible(true);
+
     }
 
     /*
