@@ -1,9 +1,9 @@
 package dev.lordvi;
 
 import com.formdev.flatlaf.intellijthemes.FlatDraculaIJTheme;
-import dev.lordvi.estrategias.MetodoDirecto;
-import dev.lordvi.simulador.Simulador;
-import dev.lordvi.ventanas.VistaPrincipal;
+import dev.lordvi.viejoborrar.MetodoDirecto;
+import dev.lordvi.viejoborrar.Simulador;
+import dev.lordvi.UI.VistaPrincipal;
 import org.knowm.xchart.QuickChart;
 import org.knowm.xchart.XYChart;
 

@@ -1,11 +1,12 @@
-package dev.lordvi.ventanas;
+package dev.lordvi.UI;
 
-import dev.lordvi.componentes.NuevoCuerpoDialog;
-import dev.lordvi.componentes.PanelCuerpo;
-import dev.lordvi.entidades.Cuerpo;
-import dev.lordvi.estrategias.MetodoDirecto;
-import dev.lordvi.simulador.IAlgoritmoSimulador;
-import dev.lordvi.simulador.Simulador;
+import dev.lordvi.UI.componentes.NuevoCuerpoDialog;
+import dev.lordvi.UI.componentes.PanelCanvas;
+import dev.lordvi.UI.componentes.PanelCuerpo;
+import dev.lordvi.simulador.entidades.Cuerpo;
+import dev.lordvi.viejoborrar.MetodoDirecto;
+import dev.lordvi.simulador.interfaces.IAlgoritmoSimulador;
+import dev.lordvi.viejoborrar.Simulador;
 
 import javax.swing.*;
 import java.awt.*;
@@ -31,6 +32,11 @@ public class VistaPrincipal extends JFrame {
     private JButton borrarTodosButton;
     private JButton exportarJSONButton;
     private JButton cargarJSONButton;
+    private JPanel canvasContainer;
+    private JPanel graphicsContainer;
+    private JButton iniciarSimulaciónButton;
+
+    private PanelCanvas panelCanvas;
 
 
     private Simulador _sim;
@@ -52,6 +58,15 @@ public class VistaPrincipal extends JFrame {
         setResizable(true);
 
         // Manejo UI
+        panelCanvas = new PanelCanvas();
+        panelCanvas.setPreferredSize(new Dimension(1024,1024));
+        canvasContainer.setLayout(new BorderLayout());
+        canvasContainer.add(panelCanvas, BorderLayout.CENTER);
+        _sim.setOnSnapshot(snap -> SwingUtilities.invokeLater(() -> {
+            panelCanvas.setSnapshot(snap);
+
+        }));
+
         cantProcesos.setModel(new SpinnerNumberModel(1, 1, 1, 1));
         cantProcesos.addChangeListener((changeEvent) -> {
             _sim.setCantMaxProcesos((int) cantProcesos.getValue());
@@ -123,6 +138,11 @@ public class VistaPrincipal extends JFrame {
             cantProcesos.setValue(1);
         });
 
+        iniciarSimulaciónButton.addActionListener((actionEvent) -> {
+            new Thread(() -> _sim.Ejecutar(), "SimulacionThread").start();
+            iniciarSimulaciónButton.setEnabled(false);
+        });
+
         // Panel dinamico de cuerpos
         ListaCuerpos = new JPanel();
         ListaCuerpos.setLayout(new BoxLayout(ListaCuerpos, BoxLayout.Y_AXIS));
@@ -132,6 +152,7 @@ public class VistaPrincipal extends JFrame {
 
         SwingUtilities.invokeLater(() -> DivisorPrincipal.setDividerLocation(0.70));
         SwingUtilities.invokeLater(() -> DivisorConfig.setDividerLocation(0.70));
+
 
     }
 

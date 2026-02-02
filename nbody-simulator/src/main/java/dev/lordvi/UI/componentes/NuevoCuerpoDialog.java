@@ -1,4 +1,4 @@
-package dev.lordvi.componentes;
+package dev.lordvi.UI.componentes;
 
 import javax.swing.*;
 import java.awt.*;

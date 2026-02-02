@@ -1,9 +1,12 @@
-package dev.lordvi.simulador;
+package dev.lordvi.viejoborrar;
 
-import dev.lordvi.entidades.Cuerpo;
-import dev.lordvi.entidades.Vector2;
+import dev.lordvi.simulador.entidades.Cronometro;
+import dev.lordvi.simulador.entidades.Cuerpo;
+import dev.lordvi.simulador.entidades.Vector2;
+import dev.lordvi.simulador.interfaces.IAlgoritmoSimulador;
 
 import java.util.ArrayList;
+import java.util.List;
 
 public class Simulador {
     private static Simulador s_simInstance = null;
@@ -26,9 +29,10 @@ public class Simulador {
     // Cantidad de pasos = duracion / tamPasos
     private int _tamPasos=10, _duracion=100; // en segundos ambas
 
-    public void Ejecutar(){
+    public List<Cronometro> Ejecutar(){
+        List<Cronometro> rta;
         try {
-            _estrategia.Ejecutar(
+             rta = _estrategia.Ejecutar(
                     _cuerpos.toArray(new Cuerpo[_cuerpos.size()]),
                     _maxProcesos,
                     _duracion,
@@ -37,6 +41,7 @@ public class Simulador {
         } catch (Exception e) {
             throw new RuntimeException(e);
         }
+        return rta;
     }
 
     public Cuerpo[] generateRandomBodies(int N){
@@ -83,12 +88,10 @@ public class Simulador {
     public void addBody(Cuerpo c) {
         c.setId(_cuerpos.size());
         _cuerpos.add(c);
-        System.out.println(_cuerpos.size());
     }
 
     public void removeBody(int id) {
         _cuerpos.removeIf(c -> c.getId() == id);
-        System.out.println(_cuerpos.size());
     }
 
     public void setBodies(ArrayList<Cuerpo> cuerpos){
@@ -98,4 +101,6 @@ public class Simulador {
     public void setAlgoritmo(IAlgoritmoSimulador estrategia){
         _estrategia = estrategia;
     }
+
+
 }

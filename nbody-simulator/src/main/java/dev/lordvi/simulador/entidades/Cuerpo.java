@@ -1,4 +1,4 @@
-package dev.lordvi.entidades;
+package dev.lordvi.simulador.entidades;
 
 public class Cuerpo {
     private static double G = 6.67430e-11;

@@ -1,6 +1,6 @@
-package dev.lordvi.componentes;
+package dev.lordvi.UI.componentes;
 
-import dev.lordvi.entidades.Cuerpo;
+import dev.lordvi.simulador.entidades.Cuerpo;
 
 import javax.swing.*;
 import java.awt.*;

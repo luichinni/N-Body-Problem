@@ -1,4 +1,4 @@
-package dev.lordvi.entidades;
+package dev.lordvi.simulador.entidades;
 
 public class Vector2 {
     public double x;
