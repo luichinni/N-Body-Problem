@@ -1,32 +1,32 @@
 package dev.lordvi.UI.componentes;
 
 import dev.lordvi.simulador.entidades.Cuerpo;
+import dev.lordvi.simulador.entidades.Vector2;
+import dev.lordvi.simulador.interfaces.IObserver;
 
 import javax.swing.*;
 import java.awt.*;
 import java.awt.geom.Rectangle2D;
 import java.util.List;
 
-public class PanelCanvas extends JPanel {
+public class PanelCanvas extends JPanel implements IObserver<List<Cuerpo>> {
 
     private List<Cuerpo> snapshot = List.of();
 
     public PanelCanvas() {
         setBackground(Color.BLACK);
-    }
-
-    public void setSnapshot(List<Cuerpo> snapshot) {
-        System.out.println("PIntando");
-        this.snapshot = snapshot;
-        repaint();
+        setDoubleBuffered(true); // evita flickering
     }
 
     @Override
     protected void paintComponent(Graphics g) {
         super.paintComponent(g);
-        if (snapshot == null || snapshot.isEmpty()) return;
 
-        Graphics2D g2 = (Graphics2D) g;
+        if (snapshot == null || snapshot.isEmpty())
+            return;
+
+        Graphics2D g2 = (Graphics2D) g.create();
+
         g2.setRenderingHint(
                 RenderingHints.KEY_ANTIALIASING,
                 RenderingHints.VALUE_ANTIALIAS_ON
@@ -36,59 +36,132 @@ public class PanelCanvas extends JPanel {
         if (world == null) return;
 
         double escala = calcularEscala(world);
+
         dibujarCuerpos(g2, world, escala);
+
+        g2.dispose();
     }
 
+
+    // Bounding box estable
     private Rectangle2D calcularBoundingBox() {
+
         double minX = Double.MAX_VALUE;
         double minY = Double.MAX_VALUE;
         double maxX = -Double.MAX_VALUE;
         double maxY = -Double.MAX_VALUE;
 
         for (Cuerpo c : snapshot) {
-            minX = Math.min(minX, c.getPosicion().x);
-            minY = Math.min(minY, c.getPosicion().y);
-            maxX = Math.max(maxX, c.getPosicion().x);
-            maxY = Math.max(maxY, c.getPosicion().y);
+
+            double x = c.getPosicion().x;
+            double y = c.getPosicion().y;
+
+            if (x < minX) minX = x;
+            if (y < minY) minY = y;
+            if (x > maxX) maxX = x;
+            if (y > maxY) maxY = y;
         }
 
-        if (maxX == minX) maxX += 1;
-        if (maxY == minY) maxY += 1;
+        if (maxX - minX < 1) maxX = minX + 1;
+        if (maxY - minY < 1) maxY = minY + 1;
 
         double padding = Math.max(
                 maxX - minX,
                 maxY - minY
-        ) * 0.1;
+        ) * 0.15;
 
         return new Rectangle2D.Double(
-                minX - padding, minY - padding,
+                minX - padding,
+                minY - padding,
                 (maxX - minX) + padding * 2,
                 (maxY - minY) + padding * 2
         );
     }
 
+
     private double calcularEscala(Rectangle2D world) {
+
         double sx = getWidth()  / world.getWidth();
         double sy = getHeight() / world.getHeight();
-        return Math.min(sx, sy) * 0.9;
+
+        return Math.min(sx, sy);
     }
+
 
     private void dibujarCuerpos(Graphics2D g2,
                                 Rectangle2D world,
                                 double escala) {
 
+        int panelHeight = getHeight();
+
         for (Cuerpo c : snapshot) {
-            int sx = (int) ((c.getPosicion().x - world.getX()) * escala);
-            int sy = (int) ((c.getPosicion().y - world.getY()) * escala);
 
-            sy = getHeight() - sy;
+            double wx = c.getPosicion().x;
+            double wy = c.getPosicion().y;
 
-            int r = Math.max(3, (int) Math.log(c.getMasa() + 1) * 3);
-            r= 1;
+            int sx = (int) ((wx - world.getX()) * escala);
+            int sy = (int) ((wy - world.getY()) * escala);
 
-            g2.setColor(Color.WHITE);
-            g2.fillOval(sx - r, sy - r, r * 2, r * 2);
+            // invertir eje Y
+            sy = panelHeight - sy;
+
+            int r = calcularRadioVisual(c);
+
+            g2.setColor(colorPorMasa(c.getMasa()));
+
+            g2.fillOval(
+                    sx - r,
+                    sy - r,
+                    r,
+                    r
+            );
+
+            Vector2 v = c.getVelocidad();
+
+            int vx = (int)(v.x * escala * 5);
+            int vy = (int)(v.y * escala * 5);
+
+            g2.setColor(Color.RED);
+
+            g2.drawLine(
+                    sx,
+                    sy,
+                    sx + vx,
+                    sy - vy
+            );
         }
     }
-}
 
+
+    // Tamaño visual estable
+    private int calcularRadioVisual(Cuerpo c) {
+
+        double masa = c.getMasa();
+
+        int r = (int) (Math.log(masa + 1) * 2.5);
+
+        return Math.max(2, Math.min(r, 12));
+    }
+
+
+    // Color según masa (mucho más visual)
+    private Color colorPorMasa(double masa) {
+
+        float v = (float) Math.min(1.0, masa / 100.0f);
+
+        return new Color(
+                v,
+                v,
+                1.0f
+        );
+    }
+
+
+    @Override
+    public void onChange(List<Cuerpo> value) {
+
+        this.snapshot = value;
+
+        repaint();
+    }
+}

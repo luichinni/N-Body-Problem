@@ -37,20 +37,26 @@ public abstract class AlgoritmoSimulador {
     // publicar snapshots de los cuerpos
     public abstract void start();
 
+    public int PStep() {
+        int step = (int) Math.pow(10, (int) Math.log10(maxP / 10.0));
+        return Math.max(1, step);  // asegura al menos 1
+    }
+
     public void stop() {
-        synchronized (this) {
+        synchronized (pauseLock) {
             paused = false;
             stopped = true;
+            pauseLock.notifyAll();
         }
     }
     public void pause() {
-        synchronized (this) {
+        synchronized (pauseLock) {
             paused = true;
         }
     }
     public void resume() {
-        synchronized (this) {
-            if (stopped) {
+        synchronized (pauseLock) {
+            if (!stopped) {
                 paused = false;
                 pauseLock.notifyAll();
             }
@@ -93,6 +99,7 @@ public abstract class AlgoritmoSimulador {
         return cronoMonitor;
     }
     protected void addCronometro(Cronometro c) {
+        System.out.println("Registrando: " + c.getCantProcesos() + " en  " + c.getTimeMS() + " ms");
         cronometros.add(c);
         cronoMonitor.push(cronometros);
     }

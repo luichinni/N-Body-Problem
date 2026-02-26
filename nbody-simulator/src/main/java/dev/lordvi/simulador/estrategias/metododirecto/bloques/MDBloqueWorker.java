@@ -43,7 +43,6 @@ public class MDBloqueWorker extends Thread{
             CalcularFuerzas();
             esperarBarrera();
             CalcularCuerpos();
-            notificarSnapshot();
             esperarBarrera();
             tiempo += delta;
             comprobarPausa();
@@ -65,7 +64,7 @@ public class MDBloqueWorker extends Thread{
     private void CalcularCuerpos() {
         int idx = idxIni;
         Cuerpo[] cuerpos = context.getCuerpos();
-        while (!context.isStopped()) {
+        while (!context.isStopped() && idx <= idxFin) {
             Vector2 f_neta = new Vector2(0, 0);
             for (int i = 0; i < cuerpos.length; i++) {
                 f_neta = f_neta.add(s_fuerzas[idx][i]);
@@ -97,23 +96,12 @@ public class MDBloqueWorker extends Thread{
         }
     }
 
-    private void notificarSnapshot() {
-        try {
-            s_fin.acquire();
-
-            if ((s_barrera.getParties() - s_barrera.getNumberWaiting()) == 1)
-                context.notificarPaso();
-
-        } catch (InterruptedException e) {
-            throw new RuntimeException(e);
-        } finally {
-            s_fin.release();
-        }
-    }
-
     private void esperarBarrera() {
         try {
             s_barrera.await();
+            if (idxIni==0) {
+                new Thread(()-> context.notificarPaso()).start();
+            }
         } catch (InterruptedException | BrokenBarrierException e) {
             throw new RuntimeException(e);
         }

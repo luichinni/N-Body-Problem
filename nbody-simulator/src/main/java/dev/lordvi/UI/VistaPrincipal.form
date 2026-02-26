@@ -2,7 +2,7 @@
 <form xmlns="http://www.intellij.com/uidesigner/form/" version="1" bind-to-class="dev.lordvi.UI.VistaPrincipal">
   <grid id="27dc6" binding="PanelPrincipal" layout-manager="BorderLayout" hgap="0" vgap="0">
     <constraints>
-      <xy x="20" y="20" width="893" height="575"/>
+      <xy x="20" y="20" width="1039" height="575"/>
     </constraints>
     <properties/>
     <border type="none"/>
@@ -20,7 +20,7 @@
               </grid>
             </constraints>
             <properties>
-              <dividerLocation value="605"/>
+              <dividerLocation value="677"/>
               <dividerSize value="10"/>
               <oneTouchExpandable value="false"/>
               <resizeWeight value="0.5"/>
@@ -48,15 +48,36 @@
                     <border type="bevel-lowered"/>
                     <children/>
                   </grid>
-                  <grid id="94dc1" binding="canvasContainer" layout-manager="GridLayoutManager" row-count="1" column-count="1" same-size-horizontally="false" same-size-vertically="false" hgap="-1" vgap="-1">
-                    <margin top="0" left="0" bottom="0" right="0"/>
+                  <splitpane id="6b742">
                     <constraints>
                       <splitpane position="right"/>
                     </constraints>
-                    <properties/>
-                    <border type="bevel-lowered"/>
-                    <children/>
-                  </grid>
+                    <properties>
+                      <resizeWeight value="0.5"/>
+                    </properties>
+                    <border type="none"/>
+                    <children>
+                      <grid id="46d93" binding="canvasContainer" layout-manager="GridLayoutManager" row-count="1" column-count="1" same-size-horizontally="false" same-size-vertically="false" hgap="-1" vgap="-1">
+                        <margin top="0" left="0" bottom="0" right="0"/>
+                        <constraints>
+                          <splitpane position="left"/>
+                        </constraints>
+                        <properties>
+                          <minimumSize width="100" height="100"/>
+                        </properties>
+                        <border type="none"/>
+                        <children/>
+                      </grid>
+                      <scrollpane id="e416f" binding="tableContainer">
+                        <constraints>
+                          <splitpane position="right"/>
+                        </constraints>
+                        <properties/>
+                        <border type="none"/>
+                        <children/>
+                      </scrollpane>
+                    </children>
+                  </splitpane>
                 </children>
               </splitpane>
               <splitpane id="ab981" binding="DivisorConfig">
@@ -74,7 +95,14 @@
                     </constraints>
                     <properties/>
                     <border type="none" title="Cuerpos"/>
-                    <children/>
+                    <children>
+                      <grid id="63788" binding="ListaCuerpos" layout-manager="FlowLayout" hgap="5" vgap="5" flow-align="1">
+                        <constraints/>
+                        <properties/>
+                        <border type="none"/>
+                        <children/>
+                      </grid>
+                    </children>
                   </scrollpane>
                   <scrollpane id="43ec4">
                     <constraints>
@@ -88,7 +116,7 @@
                         <properties/>
                         <border type="none" title="Configuración"/>
                         <children>
-                          <grid id="ea706" layout-manager="GridLayoutManager" row-count="9" column-count="1" same-size-horizontally="false" same-size-vertically="false" hgap="-1" vgap="-1">
+                          <grid id="ea706" layout-manager="GridLayoutManager" row-count="8" column-count="1" same-size-horizontally="false" same-size-vertically="false" hgap="-1" vgap="-1">
                             <margin top="5" left="5" bottom="5" right="5"/>
                             <constraints/>
                             <properties/>
@@ -131,17 +159,6 @@
                                   </grid>
                                 </constraints>
                                 <properties/>
-                              </component>
-                              <component id="929ee" class="javax.swing.JCheckBox" binding="mostrarSimulaciónCheckBox" default-binding="true">
-                                <constraints>
-                                  <grid row="8" column="0" row-span="1" col-span="1" vsize-policy="0" hsize-policy="3" anchor="8" fill="0" indent="0" use-parent-layout="false">
-                                    <preferred-size width="52" height="25"/>
-                                  </grid>
-                                </constraints>
-                                <properties>
-                                  <selected value="true"/>
-                                  <text value="Mostrar Simulación"/>
-                                </properties>
                               </component>
                               <component id="72cb7" class="javax.swing.JLabel" binding="tiempoLbl">
                                 <constraints>
@@ -196,10 +213,32 @@
             </properties>
             <border type="none"/>
             <children>
-              <component id="5f25c" class="javax.swing.JButton" binding="iniciarSimulaciónButton" default-binding="true">
+              <component id="5f25c" class="javax.swing.JButton" binding="iniciarSimulacionButton">
                 <constraints/>
                 <properties>
                   <text value="Iniciar Simulación"/>
+                </properties>
+              </component>
+              <component id="b5bc6" class="javax.swing.JButton" binding="resumeButton">
+                <constraints/>
+                <properties>
+                  <text value="Reanudar"/>
+                  <visible value="true"/>
+                </properties>
+                <clientProperties>
+                  <html.disable class="java.lang.Boolean" value="false"/>
+                </clientProperties>
+              </component>
+              <component id="bd5b5" class="javax.swing.JButton" binding="pausarButton">
+                <constraints/>
+                <properties>
+                  <text value="Pausar"/>
+                </properties>
+              </component>
+              <component id="ba16b" class="javax.swing.JButton" binding="stopButton">
+                <constraints/>
+                <properties>
+                  <text value="Detener"/>
                 </properties>
               </component>
               <component id="5277b" class="javax.swing.JToolBar$Separator">
@@ -208,16 +247,16 @@
                   <separatorSize width="20" height="10"/>
                 </properties>
               </component>
-              <component id="2ed64" class="javax.swing.JButton" binding="cargarJSONButton" default-binding="true">
+              <component id="2ed64" class="javax.swing.JButton" binding="cargarCSVButton" default-binding="true">
                 <constraints/>
                 <properties>
-                  <text value="Cargar JSON"/>
+                  <text value="Cargar CSV"/>
                 </properties>
               </component>
-              <component id="1b7e4" class="javax.swing.JButton" binding="exportarJSONButton" default-binding="true">
+              <component id="1b7e4" class="javax.swing.JButton" binding="exportarCSVButton" default-binding="true">
                 <constraints/>
                 <properties>
-                  <text value="Exportar JSON"/>
+                  <text value="Exportar CSV"/>
                 </properties>
               </component>
               <component id="655bc" class="javax.swing.JToolBar$Separator">

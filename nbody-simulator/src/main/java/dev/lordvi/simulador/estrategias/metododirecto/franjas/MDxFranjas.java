@@ -16,11 +16,13 @@ public class MDxFranjas extends AlgoritmoSimulador {
 
     @Override
     public void start() {
-        int pAct = 0;
+        int pAct = 1;
         Cronometro crono;
 
+        MDFranjaWorker.setMatrixSize(cuerpos.length);
+
         do {
-            pAct++;
+            MDFranjaWorker.setWaitBarrier(pAct);
             // inicio medicion tiempo
             crono = new Cronometro(pAct);
             crono.start();
@@ -50,6 +52,8 @@ public class MDxFranjas extends AlgoritmoSimulador {
             crono.stop();
             if (!isStopped()) // para que no afecte los graficos
                 addCronometro(crono);
-        }while(pAct<= maxP && !isStopped());
+
+            pAct+=PStep();
+        }while(pAct< maxP && !isStopped());
     }
 }

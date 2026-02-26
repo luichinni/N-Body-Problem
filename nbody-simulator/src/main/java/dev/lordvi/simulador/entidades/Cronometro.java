@@ -22,4 +22,8 @@ public class Cronometro {
     public long getTimeMS() {
         return tiempo;
     }
+
+    public int getCantProcesos() {
+        return cantProcesos;
+    }
 }
