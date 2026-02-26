@@ -40,6 +40,7 @@ public class VistaPrincipal extends JFrame {
     private JButton stopButton;
     private JButton resumeButton;
     private JScrollPane tableContainer;
+    private JPanel statusBarContainer;
 
     private PanelGraficos panelGraficos;
 
@@ -55,6 +56,8 @@ public class VistaPrincipal extends JFrame {
     private SnapshotMonitor<java.util.List<Cuerpo>> snapshotMonitor;
     private SnapshotMonitor<List<Cronometro>> cronometroMonitor;
 
+    private StatusBar sb;
+
     public VistaPrincipal() {
         setContentPane(PanelPrincipal);
 
@@ -69,8 +72,15 @@ public class VistaPrincipal extends JFrame {
         configurarGraficos();
         configurarTabla();
         configurarAlgoritmos();
+        configurarStatusBar();
         configurarEventos();
         configurarSimulador();
+
+    }
+
+    private void configurarStatusBar() {
+        sb = new StatusBar();
+        statusBarContainer.add(sb.getLabel(), BorderLayout.CENTER);
     }
 
     private void configurarTabla() {
@@ -83,6 +93,8 @@ public class VistaPrincipal extends JFrame {
         cronometroMonitor = new SnapshotMonitor<>();
         _sim = new Simulador(snapshotMonitor, cronometroMonitor);
         snapshotMonitor.subscribe(panelCanvas);
+        snapshotMonitor.subscribe(sb.getSnapObs());
+        cronometroMonitor.subscribe(sb.getCronObs());
         cronometroMonitor.subscribe(panelTabla);
         cronometroMonitor.subscribe(panelGraficos);
     }
@@ -226,7 +238,7 @@ public class VistaPrincipal extends JFrame {
 
 
                 // Generación radial tipo "galaxia"
-                for(int i = 0; i < cantidad; i++) {
+                for(int i = 1; i < cantidad; i++) {
 
                     double angulo = r.nextDouble() * 2 * Math.PI;
 
@@ -269,6 +281,8 @@ public class VistaPrincipal extends JFrame {
             pausarButton.setEnabled(true);
 
             iniciarSimulacionButton.setEnabled(false);
+
+            sb.getLabel().setText("Iniciando Simulación");
 
             new Thread(() -> {
 
@@ -320,6 +334,7 @@ public class VistaPrincipal extends JFrame {
                         "Simulación terminada",
                         JOptionPane.INFORMATION_MESSAGE
                     );
+                    sb.getLabel().setText("Simulación finalizada");
                 });
 
             }).start();
@@ -332,6 +347,8 @@ public class VistaPrincipal extends JFrame {
             if(algoritmoActual != null)
                 algoritmoActual.pause();
 
+            sb.getLabel().setText("Simulación pausada");
+
         });
 
         resumeButton.setEnabled(false);
@@ -340,6 +357,8 @@ public class VistaPrincipal extends JFrame {
             if(algoritmoActual != null)
                 algoritmoActual.resume();
 
+            sb.getLabel().setText("Simulación reanudada");
+
         });
 
         stopButton.setEnabled(false);
@@ -347,6 +366,8 @@ public class VistaPrincipal extends JFrame {
 
             if(algoritmoActual != null)
                 algoritmoActual.stop();
+
+            sb.getLabel().setText("Simulación detenida");
 
         });
 
