@@ -5,6 +5,9 @@ import dev.lordvi.simulador.interfaces.IObserver;
 
 import javax.swing.*;
 import javax.swing.table.DefaultTableModel;
+import java.math.BigDecimal;
+import java.math.RoundingMode;
+import java.text.DecimalFormat;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -64,8 +67,8 @@ public class PanelTabla implements IObserver<List<Cronometro>> {
         if (tiempoSecuencial == null)
             return;
 
-        double sp = tiempoSecuencial / tiempo;
-        double ef = sp / t;
+        double sp = round(tiempoSecuencial / tiempo, 6);
+        double ef = round(sp / t, 6);
 
         threads.add(t);
         speedup.add(sp);
@@ -74,5 +77,10 @@ public class PanelTabla implements IObserver<List<Cronometro>> {
         // Agregar nueva fila a la tabla
         Object[] fila = {t, tiempo, sp, ef};
         modelo.addRow(fila);
+    }
+
+    private double round(double d, int decimales) {
+        BigDecimal bd = new BigDecimal(d).setScale(decimales, RoundingMode.HALF_UP);
+        return bd.doubleValue();
     }
 }

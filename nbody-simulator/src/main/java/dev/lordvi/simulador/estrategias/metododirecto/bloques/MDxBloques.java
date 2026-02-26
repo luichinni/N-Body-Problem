@@ -55,7 +55,11 @@ public class MDxBloques extends AlgoritmoSimulador {
             if (!isStopped()) // para que no afecte los graficos
                 addCronometro(crono);
 
+            if (pAct == 1){
+                pAct--;
+            }
+
             pAct+=PStep();
-        }while(pAct< maxP && !isStopped());
+        }while(pAct<= maxP && !isStopped());
     }
 }
