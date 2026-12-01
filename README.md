@@ -19,6 +19,7 @@ Incluye:
 ## Documentación e Informe
 
 - **Informe original:** [InformeConcurrente-Macias.pdf](InformeConcurrente-Macias.pdf)
+- **Anexo (revisión, mejoras y evaluación en Google Colab):** [Anexo_InformeConcurrente-Macias.pdf](Anexo_InformeConcurrente-Macias.pdf)
 - **Live Preview interactivo (Java + Colab):** [Abrir en Google Colab](https://colab.research.google.com/github/luichinni/N-Body-Problem/blob/main/NBody_Colab_Live_Preview.ipynb)
 
 ## Ejecución rápida (CLI headless)
