@@ -1,12 +1,12 @@
 package dev.lordvi.simulador.estrategias.metododirecto.franjas;
 
+import dev.lordvi.simulador.entidades.AlgoritmoSimulador;
 import dev.lordvi.simulador.entidades.Cronometro;
 import dev.lordvi.simulador.entidades.Cuerpo;
-import dev.lordvi.simulador.entidades.AlgoritmoSimulador;
-import dev.lordvi.simulador.estrategias.metododirecto.bloques.MDBloqueWorker;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.concurrent.CyclicBarrier;
 
 public class MDxFranjas extends AlgoritmoSimulador {
 
@@ -16,48 +16,62 @@ public class MDxFranjas extends AlgoritmoSimulador {
 
     @Override
     public void start() {
-        int pAct = 1;
-        Cronometro crono;
+        int n = cuerposIniciales.length;
+        double[][] fuerzasX = new double[n][n];
+        double[][] fuerzasY = new double[n][n];
 
-        MDFranjaWorker.setMatrixSize(cuerpos.length);
+        List<Integer> secuencia = generarSecuenciaProcesos();
 
-        do {
-            MDFranjaWorker.setWaitBarrier(pAct);
-            // inicio medicion tiempo
-            crono = new Cronometro(pAct);
-            crono.start();
-
-            List<MDFranjaWorker> workers = new ArrayList<>();
-
-            // reparto los cuerpos y creo los threads
-            for (int p = 0; p<pAct; p++){
-                workers.add(new MDFranjaWorker(this, p, pAct, duracion, delta));
+        for (int pAct : secuencia) {
+            if (isStopped()) {
+                break;
             }
 
-            // inicio los threads
+            // Restaurar estado inicial para que cada corrida compare exactamente el mismo problema
+            reiniciarCuerpos();
+            notificarPasoForzado();
+
+            CyclicBarrier barreraFuerzas = new CyclicBarrier(pAct);
+            CyclicBarrier barreraCuerpos = new CyclicBarrier(pAct, () -> {
+                if (!isStopped()) {
+                    notificarPaso();
+                }
+            });
+
+            List<MDFranjaWorker> workers = new ArrayList<>(pAct);
+
+            for (int p = 0; p < pAct; p++) {
+                workers.add(new MDFranjaWorker(
+                        this, p, pAct, duracion, delta,
+                        barreraFuerzas, barreraCuerpos, fuerzasX, fuerzasY
+                ));
+            }
+
+            this.activeWorkers = workers;
+
+            Cronometro crono = new Cronometro(pAct);
+            crono.start();
+
             for (MDFranjaWorker t : workers) {
                 t.start();
             }
 
-            // espero a que todos terminen
             for (MDFranjaWorker dw : workers) {
                 try {
                     dw.join();
                 } catch (InterruptedException e) {
-                    throw new RuntimeException(e);
+                    Thread.currentThread().interrupt();
+                    break;
                 }
             }
 
-            // fin medicion tiempo
             crono.stop();
-            if (!isStopped()) // para que no afecte los graficos
+            this.activeWorkers = null;
+
+            if (!isStopped()) {
+                notificarFinCorrida();
                 addCronometro(crono);
-
-            if (pAct == 1){
-                pAct--;
             }
-
-            pAct+=PStep();
-        }while(pAct<= maxP && !isStopped());
+        }
     }
 }

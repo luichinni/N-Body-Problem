@@ -1,11 +1,12 @@
 package dev.lordvi.simulador.estrategias.metododirecto.bloques;
 
+import dev.lordvi.simulador.entidades.AlgoritmoSimulador;
 import dev.lordvi.simulador.entidades.Cronometro;
 import dev.lordvi.simulador.entidades.Cuerpo;
-import dev.lordvi.simulador.entidades.AlgoritmoSimulador;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.concurrent.CyclicBarrier;
 
 public class MDxBloques extends AlgoritmoSimulador {
 
@@ -15,51 +16,69 @@ public class MDxBloques extends AlgoritmoSimulador {
 
     @Override
     public void start() {
-        int pAct = 1;
-        Cronometro crono;
+        int n = cuerposIniciales.length;
+        double[][] fuerzasX = new double[n][n];
+        double[][] fuerzasY = new double[n][n];
 
-        MDBloqueWorker.setMatrixSize(cuerpos.length);
+        List<Integer> secuencia = generarSecuenciaProcesos();
 
-        do {
-            MDBloqueWorker.setWaitBarrier(pAct);
-            // inicio medicion tiempo
-            crono = new Cronometro(pAct);
-            crono.start();
-
-            List<MDBloqueWorker> workers = new ArrayList<>();
-
-            // reparto los cuerpos y creo los threads
-            int np = cuerpos.length / maxP; // cuerpos por proceso
-            for (int p = 0; p<pAct; p++){
-                int idxIni = p * np;
-                int idxFin = ((p+1)==pAct) ? cuerpos.length-1 : (p * np) + np - 1;
-                workers.add(new MDBloqueWorker(this, idxIni, idxFin, duracion, delta));
+        for (int pAct : secuencia) {
+            if (isStopped()) {
+                break;
             }
 
-            // inicio los threads
+            // Restaurar estado inicial para que cada corrida compare exactamente el mismo problema
+            reiniciarCuerpos();
+            notificarPasoForzado();
+
+            CyclicBarrier barreraFuerzas = new CyclicBarrier(pAct);
+            CyclicBarrier barreraCuerpos = new CyclicBarrier(pAct, () -> {
+                if (!isStopped()) {
+                    notificarPaso();
+                }
+            });
+
+            List<MDBloqueWorker> workers = new ArrayList<>(pAct);
+
+            // Reparto equitativo en bloques según pAct (y no maxP)
+            int base = n / pAct;
+            int resto = n % pAct;
+            int idxIni = 0;
+            for (int p = 0; p < pAct; p++) {
+                int tam = base + (p < resto ? 1 : 0);
+                int idxFin = idxIni + tam - 1;
+                workers.add(new MDBloqueWorker(
+                        this, idxIni, idxFin, duracion, delta,
+                        barreraFuerzas, barreraCuerpos, fuerzasX, fuerzasY
+                ));
+                idxIni = idxFin + 1;
+            }
+
+            this.activeWorkers = workers;
+
+            Cronometro crono = new Cronometro(pAct);
+            crono.start();
+
             for (MDBloqueWorker t : workers) {
                 t.start();
             }
 
-            // espero a que todos terminen
-            for (Thread dw : workers) {
+            for (MDBloqueWorker dw : workers) {
                 try {
                     dw.join();
                 } catch (InterruptedException e) {
-                    throw new RuntimeException(e);
+                    Thread.currentThread().interrupt();
+                    break;
                 }
             }
 
-            // fin medicion tiempo
             crono.stop();
-            if (!isStopped()) // para que no afecte los graficos
+            this.activeWorkers = null;
+
+            if (!isStopped()) {
+                notificarFinCorrida();
                 addCronometro(crono);
-
-            if (pAct == 1){
-                pAct--;
             }
-
-            pAct+=PStep();
-        }while(pAct<= maxP && !isStopped());
+        }
     }
 }

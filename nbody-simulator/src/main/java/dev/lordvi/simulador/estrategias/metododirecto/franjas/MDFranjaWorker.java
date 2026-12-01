@@ -6,110 +6,124 @@ import dev.lordvi.simulador.entidades.Vector2;
 
 import java.util.concurrent.BrokenBarrierException;
 import java.util.concurrent.CyclicBarrier;
-import java.util.concurrent.Semaphore;
 
-public class MDFranjaWorker extends Thread{
+public class MDFranjaWorker extends Thread {
 
-    private AlgoritmoSimulador context;
-    private int id, duracion, delta, p;
+    private final AlgoritmoSimulador context;
+    private final int id, duracion, delta, p;
+    private final CyclicBarrier barreraFuerzas;
+    private final CyclicBarrier barreraCuerpos;
+    private final double[][] fuerzasX;
+    private final double[][] fuerzasY;
 
-    private static Semaphore s_fin = new Semaphore(1);
-
-    private static CyclicBarrier s_barrera;
-    private static Vector2[][] s_fuerzas; // matriz thread safe segun lo que sé
-
-    public MDFranjaWorker(AlgoritmoSimulador context, int id, int p, int duracion, int delta) {
+    public MDFranjaWorker(
+            AlgoritmoSimulador context,
+            int id,
+            int p,
+            int duracion,
+            int delta,
+            CyclicBarrier barreraFuerzas,
+            CyclicBarrier barreraCuerpos,
+            double[][] fuerzasX,
+            double[][] fuerzasY) {
         this.context = context;
-        this.id = id; // nro de proceso e/ 0 y p
-        this.p = p; // procesos totales que hay
+        this.id = id; // nro de proceso e/ 0 y p-1
+        this.p = p;   // procesos totales que hay
         this.duracion = duracion;
         this.delta = delta;
-    }
-
-    public static void setWaitBarrier(int maxP) {
-        s_barrera = new CyclicBarrier(maxP);
-    }
-
-    public static void setMatrixSize(int c) {
-        s_fuerzas = new Vector2[c][c];
-        for (int i = 0; i < c*c; i++) {
-            s_fuerzas[i%c][i/c] = new Vector2(0, 0);
-        }
+        this.barreraFuerzas = barreraFuerzas;
+        this.barreraCuerpos = barreraCuerpos;
+        this.fuerzasX = fuerzasX;
+        this.fuerzasY = fuerzasY;
     }
 
     @Override
     public void run() {
-        // para acceder a los cuerpos asignados voy a usar
-        // id + (p * n_iteracion)
         int tiempo = 0;
-        do {
-            CalcularFuerzas();
-            esperarBarrera();
-            CalcularCuerpos();
-            esperarBarrera();
-            tiempo += delta;
-            comprobarPausa();
-        } while(!context.isStopped() && tiempo < duracion);
-    }
-
-    private void CalcularFuerzas() {
-        int idx = id;
-        int iteracion = 0;
-        Cuerpo[] cuerpos = context.getCuerpos();
-        while (!context.isStopped() && idx < cuerpos.length) {
-            for (int i = idx + 1; i < cuerpos.length; i++) {
-                s_fuerzas[i][idx] = cuerpos[i].fuerzaEntre(cuerpos[idx]);
-                s_fuerzas[idx][i] = s_fuerzas[i][idx];
+        while (!context.isStopped() && tiempo < duracion) {
+            calcularFuerzas();
+            if (!esperarBarrera(barreraFuerzas)) {
+                break;
             }
-            iteracion++;
-            idx = id+(p*iteracion);
+            calcularCuerpos();
+            if (!esperarBarrera(barreraCuerpos)) {
+                break;
+            }
+            tiempo += delta;
+            if (!comprobarPausa()) {
+                break;
+            }
         }
     }
 
-    private void CalcularCuerpos() {
-        int idx = id;
-        int iteracion = 0;
+    private void calcularFuerzas() {
         Cuerpo[] cuerpos = context.getCuerpos();
-        while (!context.isStopped() && idx < cuerpos.length) {
-            Vector2 f_neta = new Vector2(0, 0);
-            for (int i = 0; i < cuerpos.length; i++) {
-                f_neta = f_neta.add(s_fuerzas[idx][i]);
+        int n = cuerpos.length;
+        for (int idx = id; idx < n; idx += p) {
+            Cuerpo cIdx = cuerpos[idx];
+            for (int i = idx + 1; i < n; i++) {
+                // Fuerza ejercida sobre cuerpos[i] por cuerpos[idx]
+                Vector2 f = cuerpos[i].fuerzaEntre(cIdx);
+                fuerzasX[i][idx] = f.x;
+                fuerzasY[i][idx] = f.y;
+                // 3ra Ley de Newton: acción y reacción (misma magnitud, sentido opuesto)
+                fuerzasX[idx][i] = -f.x;
+                fuerzasY[idx][i] = -f.y;
+            }
+        }
+    }
+
+    private void calcularCuerpos() {
+        Cuerpo[] cuerpos = context.getCuerpos();
+        int n = cuerpos.length;
+        for (int idx = id; idx < n; idx += p) {
+            double fx = 0.0;
+            double fy = 0.0;
+            double[] filaX = fuerzasX[idx];
+            double[] filaY = fuerzasY[idx];
+            for (int i = 0; i < n; i++) {
+                fx += filaX[i];
+                fy += filaY[i];
             }
 
             Cuerpo newCuerpo = cuerpos[idx].clonar();
-            newCuerpo.setFuerza(f_neta);
+            newCuerpo.setFuerza(new Vector2(fx, fy));
             newCuerpo.calcularAceleracion();
             newCuerpo.calcularVelocidad(delta);
             newCuerpo.calcularPosicion(delta);
 
             context.setCuerpo(idx, newCuerpo);
-            iteracion++;
-            idx = id + (p * iteracion);
         }
     }
 
-    private void comprobarPausa(){
+    private boolean comprobarPausa() {
         if (context.isPaused()) {
             Object lock = context.getPauseLock();
             synchronized (lock) {
-                try {
-                    while (context.isPaused()) {
+                while (context.isPaused() && !context.isStopped()) {
+                    try {
                         lock.wait();
+                    } catch (InterruptedException e) {
+                        if (context.isStopped()) {
+                            return false;
+                        }
+                        Thread.currentThread().interrupt();
+                        return false;
                     }
-                } catch (Exception e) {
-                    throw new RuntimeException(e.getMessage());
                 }
             }
         }
+        return !context.isStopped();
     }
 
-    private void esperarBarrera() {
+    private boolean esperarBarrera(CyclicBarrier barrera) {
         try {
-            s_barrera.await();
-            if (id==0){
-                new Thread(()-> context.notificarPaso()).start();
-            }
+            barrera.await();
+            return !context.isStopped();
         } catch (InterruptedException | BrokenBarrierException e) {
+            if (context.isStopped()) {
+                return false;
+            }
             throw new RuntimeException(e);
         }
     }
