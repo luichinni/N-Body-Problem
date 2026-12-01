@@ -25,11 +25,25 @@ public class Vector2 {
         return new Vector2(this.x / escalar, this.y / escalar);
     }
 
+    public Vector2 neg() {
+        return new Vector2(-this.x, -this.y);
+    }
+
+    public Vector2 copy() {
+        return new Vector2(this.x, this.y);
+    }
+
+    public double longitudCuadrada() {
+        return this.x * this.x + this.y * this.y;
+    }
+
     public double longitud() {
-        return Math.sqrt(Math.pow(this.x, 2) + Math.pow(this.y, 2));
+        return Math.sqrt(longitudCuadrada());
     }
 
     public double distancia(Vector2 otro) {
-        return Math.sqrt(Math.pow(x-otro.x,2)+Math.pow(y-otro.y,2));
+        double dx = this.x - otro.x;
+        double dy = this.y - otro.y;
+        return Math.sqrt(dx * dx + dy * dy);
     }
 }

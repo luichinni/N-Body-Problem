@@ -1,7 +1,11 @@
 package dev.lordvi.simulador.entidades;
 
 public class Cuerpo {
-    private static double G = 6.67430e-11;
+    public static final double G = 6.67430e-11;
+    // Parámetro de suavizado (Plummer softening) para evitar singularidades cuando r -> 0
+    public static final double SOFTENING = 5.0;
+    private static final double SOFTENING_SQ = SOFTENING * SOFTENING;
+
     private double masa;
     private Vector2 velocidad;
     private Vector2 aceleracion;
@@ -22,8 +26,15 @@ public class Cuerpo {
     }
 
     public Cuerpo clonar() {
-        Cuerpo nC = new Cuerpo(this.posicion.x, this.posicion.y, this.masa, this.velocidad, this.aceleracion);
-        nC.fuerza = this.fuerza;
+        Cuerpo nC = new Cuerpo(
+                this.posicion.x,
+                this.posicion.y,
+                this.masa,
+                this.velocidad.copy(),
+                this.aceleracion.copy()
+        );
+        nC.fuerza = this.fuerza.copy();
+        nC.id = this.id;
         return nC;
     }
 
@@ -39,9 +50,12 @@ public class Cuerpo {
 
     // Operaciones necesarias
     public Vector2 fuerzaEntre(Cuerpo otro) {
-        // F-> = G * (m1 * m2) / |r->|^3 * r->
+        // F-> = G * (m1 * m2) / (|r->|^2 + eps^2)^(3/2) * r->
+        // Vector que apunta desde this hacia otro (fuerza atractiva sobre this debida a otro)
         Vector2 r = otro.posicion.sub(this.posicion);
-        return r.mul(G * ((this.masa * otro.masa) / Math.pow(r.longitud(), 3)));
+        double distSq = r.longitudCuadrada() + SOFTENING_SQ;
+        double invDist3 = 1.0 / (distSq * Math.sqrt(distSq));
+        return r.mul(G * this.masa * otro.masa * invDist3);
     }
 
     public void addFuerza(Vector2 newFuerza) {
@@ -50,7 +64,11 @@ public class Cuerpo {
     }
 
     public void calcularAceleracion() {
-        // a-> = F-> * m
+        // a-> = F-> / m
+        if (this.masa <= 0) {
+            this.aceleracion = new Vector2(0, 0);
+            return;
+        }
         this.aceleracion = this.fuerza.div(this.masa);
     }
 

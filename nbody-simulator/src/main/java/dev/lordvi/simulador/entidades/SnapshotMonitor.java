@@ -2,32 +2,30 @@ package dev.lordvi.simulador.entidades;
 
 import dev.lordvi.simulador.interfaces.IObserver;
 
-import java.util.ArrayList;
 import java.util.List;
+import java.util.concurrent.CopyOnWriteArrayList;
 
 public class SnapshotMonitor<T> {
-    private List<IObserver<T>> observers;
-    private T snapshot;
+    private final List<IObserver<T>> observers;
+    private volatile T snapshot;
 
     public SnapshotMonitor() {
-        observers = new ArrayList<>();
+        observers = new CopyOnWriteArrayList<>();
     }
 
-    private void notificarObservadores() {
-        observers.forEach(o -> o.onChange(snapshot));
+    private void notificarObservadores(T snap) {
+        for (IObserver<T> o : observers) {
+            o.onChange(snap);
+        }
     }
 
     public void subscribe(IObserver<T> newObs) {
-        synchronized (this) {
-            observers.add(newObs);
-        }
+        observers.add(newObs);
     }
 
     public void push(T newSnap) {
-        synchronized (this) {
-            snapshot = newSnap;
-            notificarObservadores();
-        }
+        this.snapshot = newSnap;
+        notificarObservadores(newSnap);
     }
 
     public T getSnapshot() {

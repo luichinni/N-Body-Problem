@@ -2,7 +2,7 @@ package dev.lordvi.simulador.entidades;
 
 public class Cronometro {
     private int cantProcesos;
-    private long tiempo;
+    private double tiempoMs;
 
     private long start = 0, end = 0;
 
@@ -16,11 +16,11 @@ public class Cronometro {
 
     public void stop() {
         end = System.nanoTime();
-        tiempo = (end - start) / 1_000_000;
+        tiempoMs = (end - start) / 1_000_000.0;
     }
 
-    public long getTimeMS() {
-        return tiempo;
+    public double getTimeMS() {
+        return tiempoMs;
     }
 
     public int getCantProcesos() {
