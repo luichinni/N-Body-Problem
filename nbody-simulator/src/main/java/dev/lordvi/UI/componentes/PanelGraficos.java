@@ -100,7 +100,7 @@ public class PanelGraficos
         if(tiempoSecuencial == null)
             return;
 
-        double sp = tiempoSecuencial / tiempo;
+        double sp = tiempoSecuencial / Math.max(tiempo, 1e-6);
         double ef = sp / t;
 
         threads.add(t);

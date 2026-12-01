@@ -67,7 +67,8 @@ public class PanelTabla implements IObserver<List<Cronometro>> {
         if (tiempoSecuencial == null)
             return;
 
-        double sp = round(tiempoSecuencial / tiempo, 6);
+        double tSafe = Math.max(tiempo, 1e-6);
+        double sp = round(tiempoSecuencial / tSafe, 6);
         double ef = round(sp / t, 6);
 
         threads.add(t);
@@ -75,7 +76,7 @@ public class PanelTabla implements IObserver<List<Cronometro>> {
         eficiencia.add(ef);
 
         // Agregar nueva fila a la tabla
-        Object[] fila = {t, tiempo, sp, ef};
+        Object[] fila = {t, round(tiempo, 2), sp, ef};
         modelo.addRow(fila);
     }
 

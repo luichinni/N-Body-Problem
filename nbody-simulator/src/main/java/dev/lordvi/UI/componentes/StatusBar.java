@@ -13,9 +13,9 @@ public class StatusBar {
     private final IObserver<List<Cronometro>> cronObs = data -> {
         SwingUtilities.invokeLater(() -> {
             iteraciones = 0;
-            label.setText("Simulaciones completadas: "+
+            label.setText("Simulaciones completadas: " +
                     data.size() + " | Último: " +
-                    ((data.isEmpty()) ? 0 : data.get(data.size()-1).getTimeMS() + " ms"));
+                    (data.isEmpty() ? "0.00 ms" : String.format("%.2f ms", data.get(data.size() - 1).getTimeMS())));
         });
     };
 

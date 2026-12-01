@@ -59,11 +59,128 @@ public class VistaPrincipal extends JFrame {
     private StatusBar sb;
 
     public VistaPrincipal() {
+        if (PanelPrincipal == null) {
+            inicializarComponentesManual();
+        }
         setContentPane(PanelPrincipal);
 
         Configuracion();
 
         setVisible(true);
+    }
+
+    /**
+     * Inicializa la interfaz Swing estándar cuando el proyecto se compila fuera de
+     * IntelliJ GUI Designer (por ejemplo con javac o Maven directamente).
+     */
+    private void inicializarComponentesManual() {
+        PanelPrincipal = new JPanel(new BorderLayout());
+
+        // Toolbar superior
+        JToolBar toolbar = new JToolBar();
+        toolbar.setFloatable(false);
+
+        iniciarSimulacionButton = new JButton("Iniciar Simulación");
+        resumeButton = new JButton("Reanudar");
+        pausarButton = new JButton("Pausar");
+        stopButton = new JButton("Detener");
+        cargarCSVButton = new JButton("Cargar CSV");
+        exportarCSVButton = new JButton("Exportar CSV");
+        borrarTodosButton = new JButton("Borrar Todos");
+        randomButton = new JButton("Agregar Random");
+        agregarCuerpoButton = new JButton("Agregar Cuerpo");
+
+        toolbar.add(iniciarSimulacionButton);
+        toolbar.add(resumeButton);
+        toolbar.add(pausarButton);
+        toolbar.add(stopButton);
+        toolbar.addSeparator(new Dimension(20, 10));
+        toolbar.add(cargarCSVButton);
+        toolbar.add(exportarCSVButton);
+        toolbar.addSeparator(new Dimension(10, 10));
+        toolbar.add(borrarTodosButton);
+        toolbar.add(randomButton);
+        toolbar.add(agregarCuerpoButton);
+
+        // Panel izquierdo: gráfico SpeedUp/Eficiencia arriba, canvas + tabla abajo
+        graphicsContainer = new JPanel(new BorderLayout());
+        graphicsContainer.setBorder(BorderFactory.createLoweredBevelBorder());
+
+        canvasContainer = new JPanel(new BorderLayout());
+        canvasContainer.setMinimumSize(new Dimension(100, 100));
+
+        tableContainer = new JScrollPane();
+
+        JSplitPane divisorInferior = new JSplitPane(JSplitPane.HORIZONTAL_SPLIT, canvasContainer, tableContainer);
+        divisorInferior.setResizeWeight(0.5);
+
+        DivisorGraficos = new JSplitPane(JSplitPane.VERTICAL_SPLIT, graphicsContainer, divisorInferior);
+        DivisorGraficos.setDividerSize(10);
+        DivisorGraficos.setResizeWeight(0.45);
+
+        // Panel derecho: Configuración arriba, lista de Cuerpos abajo
+        JPanel configInner = new JPanel();
+        configInner.setLayout(new BoxLayout(configInner, BoxLayout.Y_AXIS));
+        configInner.setBorder(BorderFactory.createEmptyBorder(8, 8, 8, 8));
+
+        JLabel algoLbl = new JLabel("Algoritmo");
+        algoLbl.setAlignmentX(Component.LEFT_ALIGNMENT);
+        algoritmoSelect = new JComboBox<>();
+        algoritmoSelect.setMaximumSize(new Dimension(Integer.MAX_VALUE, 32));
+        algoritmoSelect.setAlignmentX(Component.LEFT_ALIGNMENT);
+
+        procesosLbl = new JLabel("Procesos");
+        procesosLbl.setAlignmentX(Component.LEFT_ALIGNMENT);
+        cantProcesos = new JSpinner();
+        cantProcesos.setMaximumSize(new Dimension(Integer.MAX_VALUE, 32));
+        cantProcesos.setAlignmentX(Component.LEFT_ALIGNMENT);
+
+        tiempoLbl = new JLabel("Tiempo simulación");
+        tiempoLbl.setAlignmentX(Component.LEFT_ALIGNMENT);
+        TiempoSpinner = new JSpinner();
+        TiempoSpinner.setMaximumSize(new Dimension(Integer.MAX_VALUE, 32));
+        TiempoSpinner.setAlignmentX(Component.LEFT_ALIGNMENT);
+
+        pasoLbl = new JLabel("Tamaño de paso");
+        pasoLbl.setAlignmentX(Component.LEFT_ALIGNMENT);
+        PasoSpinner = new JSpinner();
+        PasoSpinner.setMaximumSize(new Dimension(Integer.MAX_VALUE, 32));
+        PasoSpinner.setAlignmentX(Component.LEFT_ALIGNMENT);
+
+        configInner.add(algoLbl);
+        configInner.add(algoritmoSelect);
+        configInner.add(Box.createVerticalStrut(6));
+        configInner.add(procesosLbl);
+        configInner.add(cantProcesos);
+        configInner.add(Box.createVerticalStrut(6));
+        configInner.add(tiempoLbl);
+        configInner.add(TiempoSpinner);
+        configInner.add(Box.createVerticalStrut(6));
+        configInner.add(pasoLbl);
+        configInner.add(PasoSpinner);
+
+        JScrollPane scrollConfig = new JScrollPane(configInner);
+        scrollConfig.setBorder(BorderFactory.createTitledBorder("Configuración"));
+
+        ListaCuerpos = new JPanel();
+        ListaCuerpos.setLayout(new BoxLayout(ListaCuerpos, BoxLayout.Y_AXIS));
+        ScrollCuerpos = new JScrollPane(ListaCuerpos);
+        ScrollCuerpos.setBorder(BorderFactory.createTitledBorder("Cuerpos"));
+
+        DivisorConfig = new JSplitPane(JSplitPane.VERTICAL_SPLIT, scrollConfig, ScrollCuerpos);
+        DivisorConfig.setResizeWeight(0.35);
+
+        DivisorPrincipal = new JSplitPane(JSplitPane.HORIZONTAL_SPLIT, DivisorGraficos, DivisorConfig);
+        DivisorPrincipal.setDividerSize(10);
+        DivisorPrincipal.setResizeWeight(0.7);
+
+        // Barra de estado inferior
+        statusBarContainer = new JPanel(new BorderLayout());
+        statusBarContainer.setBorder(BorderFactory.createLoweredBevelBorder());
+
+        PanelPrincipal.add(toolbar, BorderLayout.NORTH);
+        PanelPrincipal.add(DivisorPrincipal, BorderLayout.CENTER);
+        PanelPrincipal.add(statusBarContainer, BorderLayout.SOUTH);
     }
 
     private void Configuracion() {
@@ -135,7 +252,7 @@ public class VistaPrincipal extends JFrame {
 
         cantProcesos.setValue(1);
         TiempoSpinner.setValue(2000);
-        PasoSpinner.setValue(20);
+        PasoSpinner.setValue(10);
     }
 
     private void configurarCanvas(){
@@ -214,67 +331,80 @@ public class VistaPrincipal extends JFrame {
             SwingUtilities.invokeLater(() -> {
                 Random r = new Random();
 
-                int width = canvasContainer.getWidth();
-                int height = canvasContainer.getHeight();
+                int width = Math.max(canvasContainer.getWidth(), 400);
+                int height = Math.max(canvasContainer.getHeight(), 400);
 
                 // Centro de generación
                 double centroX = width / 2.0;
                 double centroY = height / 2.0;
 
-                // Radio visible (25% del canvas)
-                double radioMax = Math.min(width, height) * 1;
+                // Radio de la galaxia (45% del lado menor del canvas)
+                double radioMax = Math.min(width, height) * 0.45;
+                double radioMin = Math.max(25.0, radioMax * 0.12);
 
-
-                // Cuerpo central pesado (mejora la simulación)
+                // Cuerpo central masivo (5e11 kg -> con G real, v_orb ~ 0.58 m/s a r=100 m)
+                double masaCentral = 5.0e11;
                 Cuerpo centro = new Cuerpo(
                         centroX,
                         centroY,
-                        300,
-                        new Vector2(0,0),
-                        new Vector2(0,0)
+                        masaCentral,
+                        new Vector2(0, 0),
+                        new Vector2(0, 0)
                 );
 
                 agregarCuerpo(centro);
 
-
-                // Generación radial tipo "galaxia"
-                for(int i = 1; i < cantidad; i++) {
+                // Generación radial tipo "galaxia" con velocidades orbitales keplerianas v = sqrt(G*M/r)
+                for (int i = 1; i < cantidad; i++) {
 
                     double angulo = r.nextDouble() * 2 * Math.PI;
 
-                    // Distribución más densa en el centro
-                    double radio = radioMax * Math.sqrt(r.nextDouble());
+                    // Distribución radial entre radioMin y radioMax
+                    double radio = radioMin + (radioMax - radioMin) * Math.sqrt(r.nextDouble());
 
                     double x = centroX + radio * Math.cos(angulo);
                     double y = centroY + radio * Math.sin(angulo);
 
-                    double masa = 5 + r.nextDouble() * 50;
+                    // Masas menores que el cuerpo central para mantener órbitas estables
+                    double masa = 1.0e6 + r.nextDouble() * 9.0e7;
 
-                    double vx = -(y-centroY)*0.02;
-                    double vy =  (x-centroX)*0.02;
-
-                    double ax = -(y-centroY)*0.01;
-                    double ay =  (x-centroX)*0.01;
+                    // Velocidad tangencial kepleriana (sentido antihorario)
+                    double vOrb = Math.sqrt(Cuerpo.G * masaCentral / radio);
+                    double vx = -vOrb * Math.sin(angulo);
+                    double vy =  vOrb * Math.cos(angulo);
 
                     Cuerpo c = new Cuerpo(
                             x,
                             y,
                             masa,
                             new Vector2(vx, vy),
-                            new Vector2(ax,ay)
+                            new Vector2(0, 0)
                     );
 
                     agregarCuerpo(c);
                 }
 
+                panelCanvas.resetVista();
+                panelCanvas.onChange(List.copyOf(_sim.getCuerpos()));
                 actualizarSpinnerProcesos();
             });
         });
 
         iniciarSimulacionButton.addActionListener(e -> {
 
+            if (_sim.getCuerpos().isEmpty()) {
+                JOptionPane.showMessageDialog(
+                        this,
+                        "Agregue al menos un cuerpo antes de iniciar la simulación",
+                        "Aviso",
+                        JOptionPane.WARNING_MESSAGE
+                );
+                return;
+            }
+
             panelGraficos.reset();
             panelTabla.reset();
+            panelCanvas.resetVista();
 
             stopButton.setEnabled(true);
             resumeButton.setEnabled(true);
@@ -378,6 +508,8 @@ public class VistaPrincipal extends JFrame {
                         ((PanelCuerpo) pc).runDelete();
                     }
                 }
+                panelCanvas.onChange(List.of());
+                panelCanvas.resetVista();
             });
         });
 
@@ -432,6 +564,9 @@ public class VistaPrincipal extends JFrame {
     }
 
     private void agregarCuerpo(Cuerpo c) {
+        if (c.getId() < 0) {
+            c.setId(_sim.getCuerpos().size());
+        }
         _sim.addCuerpo(c);
         PanelCuerpo pc = new PanelCuerpo(c);
         pc.setOnDelete(() ->
